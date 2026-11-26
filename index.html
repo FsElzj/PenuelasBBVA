@@ -42,13 +42,13 @@ body{
 .tb-item,.act,.da,.edit,.navitem,.tab,.xclose,.prod,.mov,.link,.ab-link,.backbtn,.btn-primary,.enter-hidden{cursor:pointer;}
 
 /* App shell as a phone frame on desktop, full on mobile */
-#app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;overflow:hidden;}
+#app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;overflow:hidden;padding-top:env(safe-area-inset-top);}
 @media(min-width:460px){
   #app{margin:24px auto;min-height:calc(100vh - 48px);border-radius:40px;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden;}
 }
 
 /* Fake iOS status bar */
-.statusbar{height:52px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;font-weight:600;font-size:15px;}
+.statusbar{display:none;}
 .statusbar.dark{background:var(--navy);color:#fff;}
 .statusbar.lighttxt{color:#0c1116;}
 .statusbar .sb-right{display:flex;align-items:center;gap:6px;}
@@ -123,7 +123,7 @@ body{
 .navitem span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62px;}
 
 /* ---------- MODAL Acude a una sucursal ---------- */
-.modal{position:fixed;inset:0;max-width:430px;margin:0 auto;background:#fff;z-index:50;display:flex;flex-direction:column;}
+.modal{position:fixed;inset:0;max-width:430px;margin:0 auto;background:#fff;z-index:50;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);}
 .modal .m-status{background:var(--blue-dark);}
 .modal .m-head{display:flex;align-items:center;justify-content:space-between;padding:8px 20px 4px;}
 .modal .m-head .m-title{font-weight:700;font-size:17px;color:#0c1116;margin:0 auto;padding-left:40px;}
@@ -284,7 +284,7 @@ body{
       <p class="m-sub">Vuelve a intentarlo en un momento.</p>
     </div>
     <div class="m-foot">
-      <button class="btn-primary" onclick="enterApp()">Salir</button>
+      <button class="btn-primary" onclick="salir()">Salir</button>
     </div>
   </div>
 
@@ -652,6 +652,17 @@ function pager(el,dir){
   var cur=+m[1], tot=+m[2]; cur+=dir; if(cur<1)cur=tot; if(cur>tot)cur=1; c.textContent=cur+' de '+tot;
 }
 function maint(t){ go('screen-maint', t); }
+function salir(){
+  try { window.close(); } catch(e){}
+  setTimeout(function(){
+    try { document.body.style.transition='opacity .25s'; document.body.style.opacity='0'; } catch(e){}
+    setTimeout(function(){
+      try { document.body.innerHTML=''; } catch(e){}
+      document.documentElement.style.background='#000';
+      try { document.body.style.background='#000'; document.body.style.opacity='1'; } catch(e){}
+    }, 260);
+  }, 80);
+}
 function go(screen, maintTitle){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
   document.getElementById(screen).classList.add('active');
