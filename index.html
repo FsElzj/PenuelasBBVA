@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>BBVA</title>
+<meta name="theme-color" content="#004481">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BBVA">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#072146;
+  --navy2:#021c3a;
+  --blue:#1464a5;
+  --blue-dark:#004481;
+  --link:#1464a5;
+  --bg:#eef0f2;
+  --card:#ffffff;
+  --chip:#e9ebef;
+  --line:#e3e6ea;
+  --text:#121a24;
+  --muted:#60707f;
+  --green:#48ae5a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+}
+.serif{font-family:"Lora",Georgia,"Times New Roman",serif;}
+.tb-item,.act,.da,.edit,.navitem,.tab,.xclose,.prod,.mov,.link,.ab-link,.backbtn,.btn-primary,.enter-hidden{cursor:pointer;}
+
+/* App shell as a phone frame on desktop, full on mobile */
+#app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;overflow:hidden;}
+@media(min-width:460px){
+  #app{margin:24px auto;min-height:calc(100vh - 48px);border-radius:40px;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden;}
+}
+
+/* Fake iOS status bar */
+.statusbar{height:52px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;font-weight:600;font-size:15px;}
+.statusbar.dark{background:var(--navy);color:#fff;}
+.statusbar.lighttxt{color:#0c1116;}
+.statusbar .sb-right{display:flex;align-items:center;gap:6px;}
+.statusbar .sb-right svg{display:block;}
+
+.screen{display:none;min-height:100vh;}
+.screen.active{display:block;}
+
+/* ---------- HEADER (Inicio) ---------- */
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;padding:10px 20px 6px;background:var(--bg);}
+.topbar .tb-item{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--blue);font-size:12.5px;font-weight:500;min-width:52px;}
+.topbar .tb-title{font-size:19px;font-weight:700;color:#0c1116;align-self:center;margin-top:8px;}
+.topbar .tb-group{display:flex;gap:16px;}
+.ico{width:26px;height:26px;display:block;}
+.ico-sm{width:22px;height:22px;}
+
+/* Tabs */
+.tabs{display:flex;gap:10px;padding:14px 18px 6px;}
+.tab{flex:0 0 auto;padding:11px 22px;border-radius:26px;font-size:15px;font-weight:600;background:transparent;color:#1a2430;border:none;}
+.tab.active{background:var(--navy);color:#fff;}
+
+.scroll{padding:6px 18px 120px;}
+
+/* Generic card */
+.card{background:var(--card);border-radius:18px;padding:20px;margin-top:12px;box-shadow:0 1px 2px rgba(10,30,60,.05);}
+
+/* Tarea pendiente */
+.task .task-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.task .task-title{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700;color:#0c1116;}
+.task p{color:#20303e;font-size:17px;line-height:1.45;margin:14px 0 26px;}
+.link{color:var(--link);font-weight:700;font-size:16px;text-decoration:none;}
+.xclose{color:var(--blue);background:none;border:none;padding:4px;}
+
+/* pager */
+.pager{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 2px;}
+.pager .count{background:#fff;border-radius:16px;padding:7px 16px;font-style:italic;font-size:15px;color:#2a3542;box-shadow:0 1px 2px rgba(10,30,60,.05);}
+.pager .pg-ctrl{display:flex;align-items:center;gap:22px;color:var(--blue);}
+.pager .pg-ctrl button{background:none;border:none;color:var(--blue);padding:4px;}
+.pager.inline .count{background:transparent;box-shadow:none;padding:0;}
+
+/* Section heading */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:26px 2px 2px;}
+.section-head h2{font-size:27px;font-weight:700;margin:0;color:#0c1116;}
+.section-head .edit{color:var(--link);font-weight:600;font-size:16px;}
+
+/* Product card */
+.prod .prod-top{display:flex;align-items:baseline;justify-content:space-between;}
+.prod .prod-name{color:var(--blue);font-size:24px;font-weight:700;}
+.prod .prod-mask{color:#2a3542;font-style:italic;font-size:17px;}
+.chip{display:inline-block;background:var(--chip);border-radius:9px;padding:6px 12px;font-style:italic;font-size:15px;color:#3a4653;margin-top:12px;}
+.prod .bal{font-size:40px;font-weight:300;color:#0c1116;margin:14px 0 0;letter-spacing:-1px;}
+.prod .bal b{font-weight:400;}
+.prod .bal-label{color:#2a3542;font-size:17px;margin-top:2px;}
+
+/* alert mini card */
+.alert{background:#f1f3f5;border-radius:14px;padding:16px;margin-top:18px;}
+.alert .al-top{display:flex;align-items:center;gap:12px;font-weight:700;font-size:17px;color:#0c1116;}
+.alert p{margin:8px 0 12px;color:#30404e;font-size:16px;line-height:1.4;}
+
+/* Lo que mas haces */
+.actions-row{display:flex;gap:10px;margin-top:16px;overflow-x:auto;padding-bottom:4px;}
+.act{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;width:84px;}
+.act .act-ic{width:62px;height:62px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(10,30,60,.08);}
+.act .act-lb{font-size:13px;color:#1a2430;text-align:center;line-height:1.2;font-weight:500;}
+
+/* Bottom nav */
+.bottomnav{position:sticky;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:#fdfdfd;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 6px calc(10px + env(safe-area-inset-bottom));}
+.navitem{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--blue);font-size:11px;font-weight:500;background:none;border:none;flex:1;}
+.navitem .navcircle{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.navitem.active .navcircle{background:var(--navy);}
+.navitem.active .navcircle svg{stroke:#fff;}
+.navitem span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62px;}
+
+/* ---------- MODAL Acude a una sucursal ---------- */
+.modal{position:fixed;inset:0;max-width:430px;margin:0 auto;background:#fff;z-index:50;display:flex;flex-direction:column;}
+.modal .m-status{background:var(--blue-dark);}
+.modal .m-head{display:flex;align-items:center;justify-content:space-between;padding:8px 20px 4px;}
+.modal .m-head .m-title{font-weight:700;font-size:17px;color:#0c1116;margin:0 auto;padding-left:40px;}
+.modal .m-body{flex:1;overflow:auto;padding:20px 26px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;}
+.modal .cube{margin:36px 0 8px;}
+.modal h1{font-size:44px;line-height:1.05;font-weight:700;color:var(--navy);margin:18px 0 22px;}
+.modal .m-lead{font-size:18px;color:#1a2430;margin:0 0 6px;}
+.modal .m-sub{font-size:18px;color:#1a2430;margin:14px 0 10px;}
+.modal ul{list-style:none;padding:0;margin:4px 0;width:100%;max-width:340px;text-align:left;}
+.modal li{display:flex;gap:12px;align-items:flex-start;font-size:17px;color:#1a2430;margin:14px 0;line-height:1.35;}
+.modal li::before{content:"";width:16px;height:7px;border-radius:4px;background:var(--navy);margin-top:8px;flex:0 0 auto;}
+.modal .m-foot{padding:14px 20px calc(20px + env(safe-area-inset-bottom));}
+.btn-primary{width:100%;background:var(--blue-dark);color:#fff;border:none;border-radius:16px;padding:19px;font-size:18px;font-weight:600;}
+.enter-hidden{display:block;width:100%;text-align:center;background:none;border:none;color:#c9ced3;font-size:11px;padding:8px 0 2px;margin-top:6px;letter-spacing:.5px;}
+
+/* ---------- Cuenta / movimientos ---------- */
+.subhead{background:var(--navy);color:#fff;}
+.navbar2{display:flex;align-items:center;padding:6px 16px 14px;background:var(--bg);}
+.backbtn{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--blue);background:none;border:none;font-size:12.5px;font-weight:500;}
+.navbar2 .nb-title{font-weight:700;font-size:18px;color:#0c1116;margin:0 auto;padding-right:40px;}
+
+.acc-balance{padding:4px 20px 0;}
+.acc-balance .ab-num{font-size:34px;font-weight:300;color:#0c1116;}
+.acc-balance .ab-link{color:var(--link);font-weight:700;font-size:16px;margin-top:4px;display:inline-block;}
+
+.mov-group-date{font-weight:700;font-size:16px;color:#0c1116;margin:22px 2px 8px;}
+.mov{background:#fff;border-radius:16px;padding:18px 18px;margin-top:12px;box-shadow:0 1px 2px rgba(10,30,60,.05);}
+.mov .mov-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+.mov .mov-name{color:var(--blue);font-size:20px;font-weight:700;}
+.mov .mov-amt{font-size:21px;font-weight:400;color:#0c1116;white-space:nowrap;}
+.mov .mov-amt.neg{color:#0c1116;}
+.mov .mov-desc{color:#36434f;font-size:15px;margin-top:8px;}
+.mov .mov-status{display:inline-block;background:var(--chip);border-radius:8px;padding:4px 10px;font-style:italic;font-size:13.5px;color:#3a4653;margin-top:10px;}
+
+/* Detalle movimiento */
+.det-head{padding:16px 22px 6px;}
+.det-head .d-name{font-size:30px;font-weight:700;color:var(--navy);line-height:1.1;}
+.det-head .d-date{color:var(--navy);font-weight:600;font-size:16px;margin-top:10px;}
+.det-head .d-amt{font-size:44px;font-weight:300;color:var(--navy);margin-top:12px;letter-spacing:-1px;}
+.det-actions{display:flex;justify-content:center;gap:70px;margin:22px 0 6px;}
+.det-actions .da{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--blue);font-size:13.5px;font-weight:600;}
+.det-actions .da .da-ic{width:58px;height:58px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(10,30,60,.08);}
+.det-card{background:#fff;border-radius:18px;margin:14px 16px 0;padding:6px 20px;box-shadow:0 1px 2px rgba(10,30,60,.05);}
+.det-row{display:flex;justify-content:space-between;gap:20px;padding:16px 0;border-bottom:1px solid var(--line);}
+.det-row:last-child{border-bottom:none;}
+.det-row .dk{color:#2b3845;font-size:16px;max-width:46%;overflow-wrap:anywhere;}
+.det-row .dv{color:#0c1116;font-weight:700;font-size:16px;text-align:right;max-width:58%;overflow-wrap:anywhere;word-break:break-word;}
+.det-foot{padding:18px 22px 40px;color:#2b3845;font-size:16px;}
+.det-foot a{color:var(--link);font-weight:700;text-decoration:none;word-break:break-all;}
+
+/* Mantenimiento */
+.maint{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 30px 70px;min-height:66vh;}
+.maint-logo{width:96px;height:auto;margin:0 0 40px;display:block;}
+.maint-illus{width:158px;height:158px;margin:0 0 30px;}
+.maint h2{font-size:27px;font-weight:700;color:var(--navy);margin:0 0 12px;line-height:1.15;}
+.maint p{font-size:17px;color:#45535f;max-width:300px;line-height:1.5;margin:0;}
+.maint-btn{width:100%;max-width:300px;margin-top:38px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- =============== MODAL: Acude a una sucursal =============== -->
+  <div class="modal" id="modal-sucursal">
+    <div class="statusbar dark m-status">
+      <span>6:27</span>
+      <span class="sb-right">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="none"><rect x="0" y="7" width="3" height="5" rx="1" fill="#fff"/><rect x="5" y="4" width="3" height="8" rx="1" fill="#fff"/><rect x="10" y="1" width="3" height="11" rx="1" fill="#fff" opacity=".45"/><rect x="15" y="1" width="3" height="11" rx="1" fill="#fff" opacity=".45"/></svg>
+        <svg width="18" height="13" viewBox="0 0 18 13" fill="none"><path d="M9 3.5c2.2 0 4.2.8 5.7 2.2l1.4-1.5A10.4 10.4 0 0 0 9 1.3 10.4 10.4 0 0 0 1.9 4.2l1.4 1.5A8.3 8.3 0 0 1 9 3.5z" fill="#fff"/><path d="M9 7c1.2 0 2.3.45 3.1 1.2l1.4-1.5A7 7 0 0 0 9 4.8a7 7 0 0 0-4.5 1.9l1.4 1.5A4.6 4.6 0 0 1 9 7z" fill="#fff"/><circle cx="9" cy="10.6" r="1.6" fill="#fff"/></svg>
+        <svg width="26" height="13" viewBox="0 0 26 13" fill="none"><rect x="1" y="1" width="21" height="11" rx="3" stroke="#fff" opacity=".5"/><rect x="2.5" y="2.5" width="16" height="8" rx="1.5" fill="#48ae5a"/><rect x="23" y="4.5" width="2" height="4" rx="1" fill="#fff" opacity=".5"/></svg>
+      </span>
+    </div>
+    <div class="m-head">
+      <span style="width:40px"></span>
+      <span class="m-title"></span>
+      <button class="xclose" onclick="document.getElementById('modal-sucursal').style.display='none'" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="#1464a5" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        Cerrar
+      </button>
+    </div>
+    <div class="m-body">
+      <div class="cube">
+        <svg width="204" height="196" viewBox="0 0 204 196" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gcTop" x1="42" y1="30" x2="150" y2="98" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#ecf9ff"/>
+              <stop offset=".5" stop-color="#c3eaff"/>
+              <stop offset="1" stop-color="#93d6ff"/>
+            </linearGradient>
+            <linearGradient id="gcLeft" x1="28" y1="66" x2="96" y2="180" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#a0d6fb"/>
+              <stop offset="1" stop-color="#5ea6ea"/>
+            </linearGradient>
+            <linearGradient id="gcRight" x1="178" y1="66" x2="110" y2="182" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#73b7f3"/>
+              <stop offset="1" stop-color="#3b79c6"/>
+            </linearGradient>
+            <linearGradient id="gcGlossTop" x1="60" y1="30" x2="116" y2="94" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="gcStreak" x1="102" y1="96" x2="178" y2="150" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#ffffff" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="gcShadow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#2b5c93" stop-opacity=".32"/>
+              <stop offset="1" stop-color="#2b5c93" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="gcSoft" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="3.6"/>
+            </filter>
+          </defs>
+
+          <!-- ground shadow -->
+          <ellipse cx="102" cy="184" rx="70" ry="13" fill="url(#gcShadow)"/>
+
+          <!-- faces -->
+          <path d="M102 98 L178 62 L178 140 L102 176 Z" fill="url(#gcRight)"/>
+          <path d="M102 98 L26 62 L26 140 L102 176 Z" fill="url(#gcLeft)"/>
+          <path d="M102 26 L178 62 L102 98 L26 62 Z" fill="url(#gcTop)"/>
+
+          <!-- left face vertical reflection -->
+          <path d="M26 62 L48 73 L48 148 L26 138 Z" fill="#ffffff" opacity=".16"/>
+          <!-- right face glossy diagonal streak -->
+          <path d="M102 114 L178 78 L178 100 L102 136 Z" fill="url(#gcStreak)"/>
+          <!-- right face lower shade for depth -->
+          <path d="M102 150 L178 114 L178 140 L102 176 Z" fill="#163f73" opacity=".16"/>
+
+          <!-- top face sheen + bright specular (blurred) -->
+          <path d="M102 26 L178 62 L102 98 L26 62 Z" fill="url(#gcGlossTop)"/>
+          <path d="M102 31 L150 55 L102 79 L55 55 Z" fill="#ffffff" opacity=".5" filter="url(#gcSoft)"/>
+
+          <!-- BBVA logo on top face -->
+          <image href="logo-bbva.webp" x="59" y="43" width="86" height="27" preserveAspectRatio="xMidYMid meet"/>
+
+          <!-- rim light on top edges -->
+          <path d="M26 62 L102 26 L178 62" fill="none" stroke="#f4fcff" stroke-opacity=".95" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M26 62 L102 98 L178 62" fill="none" stroke="#d2edff" stroke-opacity=".55" stroke-width="1.3" stroke-linejoin="round"/>
+          <!-- bright vertical front edge -->
+          <path d="M102 98 L102 176" stroke="#e4f5ff" stroke-opacity=".55" stroke-width="1.6"/>
+          <!-- soft bottom edges -->
+          <path d="M26 140 L102 176 L178 140" fill="none" stroke="#bfe2ff" stroke-opacity=".30" stroke-width="1.1" stroke-linejoin="round"/>
+
+          <!-- recessed slot on right face -->
+          <path d="M134 104 L159 92 L159 125 L134 137 Z" fill="#2f6cb4" opacity=".4"/>
+          <path d="M134 104 L159 92" stroke="#14386a" stroke-opacity=".42" stroke-width="1.6"/>
+          <path d="M134 137 L159 125" stroke="#d2edff" stroke-opacity=".4" stroke-width="1.3"/>
+
+          <!-- glass glints -->
+          <path d="M152 39 l1.8 4.6 4.6 1.8 -4.6 1.8 -1.8 4.6 -1.8 -4.6 -4.6 -1.8 4.6 -1.8 z" fill="#ffffff" opacity=".85"/>
+          <circle cx="60" cy="52" r="2" fill="#ffffff" opacity=".7"/>
+        </svg>
+      </div>
+      <h1 class="serif">Estamos en<br>mantenimiento</h1>
+      <p class="m-lead">Estamos trabajando para mejorar tu aplicación.</p>
+      <p class="m-sub">Vuelve a intentarlo en un momento.</p>
+    </div>
+    <div class="m-foot">
+      <button class="btn-primary" onclick="document.getElementById('modal-sucursal').style.display='none'">Salir</button>
+      <button class="enter-hidden" onclick="enterApp()">entrar</button>
+    </div>
+  </div>
+
+  <!-- =============== INICIO =============== -->
+  <section class="screen active" id="screen-inicio">
+    <div class="statusbar lighttxt" id="sb-light-1"></div>
+    <div class="topbar">
+      <div class="tb-item" onclick="toggleVisible()">
+        <svg class="ico" viewBox="0 0 28 28" fill="none" stroke="#1464a5" stroke-width="1.8"><path d="M3 14s4-7 11-7 11 7 11 7-4 7-11 7S3 14 3 14z"/><circle cx="14" cy="14" r="3"/></svg>
+        <span id="visible-label">Visible</span>
+      </div>
+      <div class="tb-title">Inicio</div>
+      <div class="tb-group">
+        <div class="tb-item" onclick="maint('Blue')">
+          <svg class="ico" viewBox="0 0 28 28" fill="none" stroke="#1464a5" stroke-width="1.8"><path d="M5 6h18v13H12l-5 4v-4H5z" stroke-linejoin="round"/></svg>
+          Blue
+        </div>
+        <div class="tb-item" onclick="maint('Menú')">
+          <svg class="ico" viewBox="0 0 28 28" fill="none" stroke="#1464a5" stroke-width="1.8" stroke-linecap="round"><path d="M5 9h18M5 15h18M5 21h18"/></svg>
+          Menú
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'destacados')">Destacados</button>
+      <button class="tab" onclick="switchTab(this,'productos')">Tus productos</button>
+    </div>
+
+    <div class="scroll">
+      <div id="destacados-only">
+      <!-- Tarea pendiente -->
+      <div class="card task">
+        <div class="task-head">
+          <div class="task-title">
+            <svg class="ico" viewBox="0 0 28 28" fill="none" stroke="#072146" stroke-width="1.7"><rect x="6" y="4" width="16" height="20" rx="2"/><path d="M10 10h8M10 14h8M10 18h5"/><circle cx="21" cy="20" r="4" fill="#fff" stroke="#072146"/><path d="M19.3 20l1.2 1.2 2-2.3" stroke="#072146" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Tarea pendiente
+          </div>
+          <button class="xclose" onclick="closeTask()"><svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="#1464a5" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <p>Completa tu perfil, agrega fácil a tus beneficiarios y decide en manos de quién dejar tu dinero</p>
+        <a class="link" href="javascript:void(0)" onclick="maint('Beneficiarios')">Agregar beneficiarios</a>
+      </div>
+
+      <div class="pager">
+        <span class="count">1 de 4</span>
+        <span class="pg-ctrl">
+          <button onclick="pager(this,1)"><svg class="ico-sm" viewBox="0 0 24 24" fill="#1464a5"><path d="M8 5v14l11-7z"/></svg></button>
+          <button onclick="pager(this,-1)"><svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="#1464a5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button onclick="pager(this,1)"><svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="#1464a5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        </span>
+      </div>
+      </div>
+
+      <!-- Principales productos -->
+      <div class="section-head">
+        <h2 class="serif">Principales productos</h2>
+        <span class="edit" onclick="maint('Editar productos')">Editar</span>
+      </div>
+
+      <div class="card prod" onclick="go('screen-cuenta')">
+        <div class="prod-top">
+          <span class="prod-name serif">Cuenta De Ahorro</span>
+          <span class="prod-mask">•0669</span>
+        </div>
+        <span class="chip">Pendiente de actualizar</span>
+        <div class="bal mask">$ <b>0.00</b></div>
+        <div class="bal-label">Saldo disponible</div>
+        <span class="chip">Esta cuenta tiene apartados</span>
+        <div class="alert">
+          <div class="al-top">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="#0c1116" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>
+            Actualiza tu cuenta pronto
+          </div>
+          <p>Sube tu información y evita restricciones a tu cuenta.</p>
+          <a class="link" href="javascript:void(0)" onclick="maint('Tu cuenta')">Conocer más</a>
+        </div>
+      </div>
+
+      <div class="pager inline">
+        <span class="count">1 de 2</span>
+        <span class="pg-ctrl">
+          <button onclick="pager(this,-1)"><svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="#1464a5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button onclick="pager(this,1)"><svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="#1464a5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        </span>
+      </div>
+
+      <!-- Lo que mas haces -->
+      <div class="section-head">
+        <h2 class="serif">Lo que más haces</h2>
+        <span class="edit" onclick="maint('Editar accesos')">Editar</span>
+      </div>
+      <div class="actions-row">
+        <div class="act" onclick="maint('Transferir')">
+          <div class="act-ic"><svg class="ico" viewBox="0 0 28 28" fill="none" stroke="#1464a5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h16l-4-4M22 18H6l4 4"/></svg></div>
+          <div class="act-lb">Transferir</div>
+        </div>
+        <div class="act" onclick="maint('Más opciones')">
+          <div class="act-ic"><svg class="ico" viewBox="0 0 28 28" fill="none" stroke="#1464a5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="10"/><path d="M9 14h10M14 9v10"/></svg></div>
+          <div class="act-lb">Ver más</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottomnav" id="nav-inicio">
+      <button class="navitem active" onclick="go('screen-inicio')">
+        <span class="navcircle"><svg class="ico" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4 12l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></span>
+        <span>Inicio</span>
+      </button>
+      <button class="navitem" onclick="go('screen-maint','Salud Financiera')">
+        <span class="navcircle"><svg class="ico" viewBox="0 0 26 26" fill="none" stroke="#1464a5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h4l2-5 3 9 2-6 2 2h5"/><path d="M13 21C9 18 4 14.5 4 10.5A4.5 4.5 0 0 1 13 8a4.5 4.5 0 0 1 9 2.5c0 4-5 7.5-9 10.5z" opacity=".35"/></svg></span>
+        <span>Salud Fin…</span>
+      </button>
+      <button class="navitem" onclick="go('screen-maint','Oportunidades')">
+        <span class="navcircle"><svg class="ico" viewBox="0 0 26 26" fill="none" stroke="#1464a5" stroke-width="1.8" stroke-linecap="round"><circle cx="13" cy="13" r="10"/><path d="M8 13h10M13 8v10"/></svg></span>
+        <span>Oportuni…</span>
+      </button>
+      <button class="navitem" onclick="go('screen-maint','Notificaciones')">
+        <span class="navcircle"><svg class="ico" viewBox="0 0 26 26" fill="none" stroke="#1464a5" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="20" height="14" rx="2"/><path d="M3 7l10 7 10-7"/></svg></span>
+        <span>Notificaci…</span>
+      </button>
+      <button class="navitem" onclick="go('screen-maint','Ayuda')">
+        <span class="navcircle"><svg class="ico" viewBox="0 0 26 26" fill="none" stroke="#1464a5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="9" r="3.2"/><path d="M4 21c0-3.3 2.7-6 6-6 1.3 0 2.5.4 3.4 1.1"/><path d="M16 12h6v5h-2l-2 2v-2h-2z"/></svg></span>
+        <span>Ayuda</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- =============== CUENTA / MOVIMIENTOS =============== -->
+  <section class="screen" id="screen-cuenta">
+    <div class="statusbar lighttxt"></div>
+    <div class="navbar2">
+      <button class="backbtn" onclick="go('screen-inicio')">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#1464a5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        Volver
+      </button>
+      <span class="nb-title serif" style="font-family:-apple-system">Cuenta De Ahorro</span>
+    </div>
+
+    <div class="acc-balance">
+      <div class="ab-num mask">$ 0.00</div>
+      <a class="ab-link" href="javascript:void(0)" onclick="maint('Apartados')">Ver apartados</a>
+    </div>
+
+    <div class="actions-row" style="padding:18px 18px 4px;">
+      <div class="act" onclick="maint('Transferir')">
+        <div class="act-ic"><svg class="ico" viewBox="0 0 28 28" fill="none" stroke="#1464a5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h16l-4-4M22 18H6l4 4"/></svg></div>
+        <div class="act-lb">Transferir</div>
+      </div>
+      <div class="act" onclick="maint('Pagar servicio o impuesto')">
+        <div class="act-ic"><svg class="ico" viewBox="0 0 28 28" fill="none" stroke="#1464a5" stroke-width="1.8" stroke-linejoin="round"><path d="M14 4l8 8-9 9-7 1 1-7z"/><circle cx="17" cy="9" r="1.4" fill="#1464a5"/></svg></div>
+        <div class="act-lb">Pagar servicio o impuesto</div>
+      </div>
+      <div class="act" onclick="maint('Retiro sin tarjeta')">
+        <div class="act-ic"><svg class="ico" viewBox="0 0 28 28" fill="none" stroke="#1464a5" stroke-width="1.8"><rect x="7" y="5" width="14" height="18" rx="2"/><path d="M14 10v2M12.5 14.5c0 .9.7 1.4 1.6 1.4s1.6-.4 1.6-1.3-1-1.2-1.6-1.4-1.5-.4-1.5-1.2.7-1.2 1.5-1.2 1.5.5 1.5 1.2M14 17v1.5"/></svg></div>
+        <div class="act-lb">Retiro sin tarjeta</div>
+      </div>
+      <div class="act" onclick="maint('Más opciones')">
+        <div class="act-ic"><svg class="ico" viewBox="0 0 28 28" fill="#1464a5"><circle cx="8" cy="14" r="2"/><circle cx="14" cy="14" r="2"/><circle cx="20" cy="14" r="2"/></svg></div>
+        <div class="act-lb">Más</div>
+      </div>
+    </div>
+
+    <div class="scroll" style="padding-top:8px;">
+      <h2 class="serif" style="font-size:30px;margin:14px 2px 0;color:#0c1116;">Últimos movimientos</h2>
+      <div id="mov-list"></div>
+    </div>
+  </section>
+
+  <!-- =============== DETALLE DE MOVIMIENTO =============== -->
+  <section class="screen" id="screen-movimiento">
+    <div class="statusbar lighttxt"></div>
+    <div class="navbar2">
+      <button class="backbtn" onclick="go('screen-cuenta')">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#1464a5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        Volver
+      </button>
+      <span class="nb-title serif" style="font-family:-apple-system">Detalle de movimiento</span>
+    </div>
+    <div id="det-content"></div>
+  </section>
+
+  <!-- =============== MANTENIMIENTO =============== -->
+  <section class="screen" id="screen-maint">
+    <div class="statusbar lighttxt"></div>
+    <div class="navbar2">
+      <button class="backbtn" onclick="go('screen-inicio')">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#1464a5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        Volver
+      </button>
+      <span class="nb-title serif" id="maint-title" style="font-family:-apple-system">Apartado</span>
+    </div>
+    <div class="maint">
+      <img class="maint-logo" src="logo-bbva.webp" alt="BBVA">
+      <svg class="maint-illus" viewBox="0 0 158 158" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gGear" x1="40" y1="40" x2="118" y2="118" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#1f77c9"/>
+            <stop offset="1" stop-color="#063e78"/>
+          </linearGradient>
+          <filter id="gearShadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="5"/>
+            <feOffset dy="7" result="o"/>
+            <feComponentTransfer><feFuncA type="linear" slope="0.22"/></feComponentTransfer>
+            <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <circle cx="79" cy="79" r="72" fill="#e9f2fb"/>
+        <g filter="url(#gearShadow)" transform="translate(5 2)">
+          <g fill="url(#gGear)">
+            <g>
+              <rect x="63" y="20" width="26" height="26" rx="7"/>
+              <rect x="63" y="20" width="26" height="26" rx="7" transform="rotate(45 76 76)"/>
+              <rect x="63" y="20" width="26" height="26" rx="7" transform="rotate(90 76 76)"/>
+              <rect x="63" y="20" width="26" height="26" rx="7" transform="rotate(135 76 76)"/>
+            </g>
+            <circle cx="76" cy="76" r="40"/>
+          </g>
+          <circle cx="76" cy="76" r="18" fill="#e9f2fb"/>
+          <path d="M60 62a22 22 0 0 1 14-9" stroke="#ffffff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <circle cx="128" cy="48" r="5" fill="#9fc8ee"/>
+        <circle cx="34" cy="120" r="4" fill="#bcd9f5"/>
+      </svg>
+      <h2 class="serif">Estamos trabajando en este apartado</h2>
+      <p>Estamos construyendo esta sección para ti. Vuelve muy pronto.</p>
+      <button class="btn-primary maint-btn" onclick="go('screen-inicio')">Volver al inicio</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+var MOVS = [
+  {id:'nubank', name:'Spei enviado nubank', amt:-225.00, desc:'Transferencia interbancaria enviada',
+   date:'25 noviembre 2026', time:'20:48 h',
+   det:[
+     ['Importe','$ -225.00'],
+     ['Motivo de pago','Face'],
+     ['Cuenta (CLABE, celular o tarjeta)','638180010057222511'],
+     ['Nombre del emisor','Jose Emiliano Peñuelas Espitia'],
+     ['Banco origen','Bbva Mexico'],
+     ['Cuenta de retiro','012180015697906698'],
+     ['Nombre del beneficiario','Jose E Penuelas'],
+     ['Banco destino','Nubank'],
+     ['Lugar o canal','MBAN BANCA MOV'],
+     ['Referencia numérica','1711259'],
+     ['Clave de rastreo','MBAN0100261126008463960'],
+     ['Folio de operación','0084639600 646'],
+     ['Fecha de operación','25 noviembre 2026'],
+     ['Hora de operación','20:48:03 h'],
+     ['Fecha de aplicación','25 noviembre 2026'],
+     ['Hora de aplicación','20:48:07 h']
+   ]},
+  {id:'stp', name:'Spei enviado stp', amt:-750.00, desc:'Transferencia interbancaria enviada',
+   date:'25 noviembre 2026', time:'20:48 h',
+   det:[
+     ['Importe','$ -750.00'],
+     ['Motivo de pago','Face'],
+     ['Cuenta (CLABE, celular o tarjeta)','646192136712307392'],
+     ['Nombre del emisor','Jose Emiliano Peñuelas Espitia'],
+     ['Banco origen','Bbva Mexico'],
+     ['Cuenta de retiro','012180015697906698'],
+     ['Nombre del beneficiario','Jose Emiliano Penuelas Espitia'],
+     ['Banco destino','Stp'],
+     ['Lugar o canal','MBAN BANCA MOV'],
+     ['Referencia numérica','1711260'],
+     ['Clave de rastreo','MBAN0100261126008463963'],
+     ['Folio de operación','0084639633 646'],
+     ['Fecha de operación','25 noviembre 2026'],
+     ['Hora de operación','20:48:03 h'],
+     ['Fecha de aplicación','25 noviembre 2026'],
+     ['Hora de aplicación','20:48:07 h']
+   ]},
+  {id:'telcel', name:'Telcel claro pay', amt:25.00, desc:'Pago con tarjeta', status:'En tránsito',
+   date:'25 noviembre 2026', time:'18:10 h',
+   det:[
+     ['Importe','$ 25.00'],
+     ['Concepto','Telcel claro pay'],
+     ['Tipo','Pago con tarjeta'],
+     ['Estatus','En tránsito'],
+     ['Fecha de operación','25 noviembre 2026'],
+     ['Hora de operación','18:10:00 h']
+   ]},
+  {id:'recibido', name:'Spei recibido banco', amt:1000.00, desc:'Transferencia interbancaria recibida',
+   date:'25 noviembre 2026', time:'12:02 h',
+   det:[
+     ['Importe','$ 1,000.00'],
+     ['Motivo de pago','Deposito'],
+     ['Nombre del ordenante','Deposito recibido'],
+     ['Banco origen','Banco'],
+     ['Nombre del beneficiario','Jose Emiliano Peñuelas Espitia'],
+     ['Cuenta de depósito','012180015697906698'],
+     ['Lugar o canal','SPEI'],
+     ['Fecha de operación','25 noviembre 2026'],
+     ['Hora de operación','12:02:10 h']
+   ]}
+];
+
+function fmt(n){
+  var neg = n < 0;
+  var v = Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  return '$ ' + (neg?'-':'') + v;
+}
+
+function renderMovs(){
+  var byDate = {};
+  MOVS.forEach(function(m){ (byDate[m.date]=byDate[m.date]||[]).push(m); });
+  var html = '';
+  Object.keys(byDate).forEach(function(d){
+    html += '<div class="mov-group-date">'+d+'</div>';
+    byDate[d].forEach(function(m){
+      html += '<div class="mov" onclick="openMov(\''+m.id+'\')">'+
+        '<div class="mov-top"><span class="mov-name serif" style="font-family:-apple-system">'+m.name+'</span>'+
+        '<span class="mov-amt mask'+(m.amt<0?' neg':'')+'">'+fmt(m.amt)+'</span></div>'+
+        '<div class="mov-desc">'+m.desc+'</div>'+
+        (m.status?'<span class="mov-status">'+m.status+'</span>':'')+
+        '</div>';
+    });
+  });
+  document.getElementById('mov-list').innerHTML = html;
+}
+
+function openMov(id){
+  var m = MOVS.find(function(x){return x.id===id;});
+  if(!m) return;
+  var rows = m.det.map(function(r){
+    return '<div class="det-row"><span class="dk">'+r[0]+'</span><span class="dv">'+r[1]+'</span></div>';
+  }).join('');
+  var html = ''+
+    '<div class="det-head">'+
+      '<div class="d-name serif">'+m.name+'</div>'+
+      '<div class="d-date">'+m.date+', '+m.time+'</div>'+
+      '<div class="d-amt mask">'+fmt(m.amt)+'</div>'+
+    '</div>'+
+    '<div class="det-actions">'+
+      '<div class="da" onclick="maint(\'Compartir comprobante\')"><div class="da-ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#1464a5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="17" cy="6" r="2.2"/><circle cx="17" cy="18" r="2.2"/><path d="M8 11l7-4M8 13l7 4"/></svg></div>Compartir</div>'+
+      '<div class="da" onclick="maint(\'Reutilizar operación\')"><div class="da-ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#1464a5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 2.3 5.6"/><path d="M4 20v-4h4"/><path d="M12 8v4l3 2"/></svg></div>Reutilizar operación</div>'+
+    '</div>'+
+    '<div class="det-card">'+rows+'</div>'+
+    '<div class="det-foot">Verifica el estatus de tu operación en<br><a href="https://www.banxico.org.mx/cep/" target="_blank" rel="noopener">https://www.banxico.org.mx/cep/</a></div>';
+  document.getElementById('det-content').innerHTML = html;
+  if(amountsHidden){ document.querySelectorAll('#det-content .mask').forEach(function(e){ e.setAttribute('data-real', e.innerHTML); e.innerHTML='$ ••••••'; }); }
+  go('screen-movimiento');
+}
+
+var amountsHidden=false;
+function toggleVisible(){
+  amountsHidden=!amountsHidden;
+  document.querySelectorAll('.mask').forEach(function(e){
+    if(e.getAttribute('data-real')===null) e.setAttribute('data-real', e.innerHTML);
+    e.innerHTML = amountsHidden ? '$ ••••••' : e.getAttribute('data-real');
+  });
+  var lbl=document.getElementById('visible-label'); if(lbl) lbl.textContent = amountsHidden?'Oculto':'Visible';
+}
+function switchTab(el,mode){
+  document.querySelectorAll('.tabs .tab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  var d=document.getElementById('destacados-only'); if(d) d.style.display=(mode==='productos')?'none':'block';
+}
+function closeTask(){ var d=document.getElementById('destacados-only'); if(d) d.style.display='none'; }
+function pager(el,dir){
+  var p=el.closest('.pager'); if(!p) return; var c=p.querySelector('.count'); if(!c) return;
+  var m=c.textContent.match(/(\d+)\s+de\s+(\d+)/); if(!m) return;
+  var cur=+m[1], tot=+m[2]; cur+=dir; if(cur<1)cur=tot; if(cur>tot)cur=1; c.textContent=cur+' de '+tot;
+}
+function maint(t){ go('screen-maint', t); }
+function go(screen, maintTitle){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(screen).classList.add('active');
+  if(screen==='screen-maint' && maintTitle){ document.getElementById('maint-title').textContent = maintTitle; }
+  window.scrollTo(0,0);
+}
+
+function enterApp(){
+  document.getElementById('modal-sucursal').style.display='none';
+  go('screen-inicio');
+}
+
+// Fake status bar time/icons for light screens
+(function(){
+  var right = '<span class="sb-right">'+
+    '<svg width="18" height="12" viewBox="0 0 18 12" fill="none"><rect x="0" y="7" width="3" height="5" rx="1" fill="#0c1116"/><rect x="5" y="4" width="3" height="8" rx="1" fill="#0c1116"/><rect x="10" y="1" width="3" height="11" rx="1" fill="#0c1116"/><rect x="15" y="1" width="3" height="11" rx="1" fill="#0c1116" opacity=".4"/></svg>'+
+    '<svg width="18" height="13" viewBox="0 0 18 13" fill="none"><path d="M9 3.5c2.2 0 4.2.8 5.7 2.2l1.4-1.5A10.4 10.4 0 0 0 9 1.3 10.4 10.4 0 0 0 1.9 4.2l1.4 1.5A8.3 8.3 0 0 1 9 3.5z" fill="#0c1116"/><path d="M9 7c1.2 0 2.3.45 3.1 1.2l1.4-1.5A7 7 0 0 0 9 4.8a7 7 0 0 0-4.5 1.9l1.4 1.5A4.6 4.6 0 0 1 9 7z" fill="#0c1116"/><circle cx="9" cy="10.6" r="1.6" fill="#0c1116"/></svg>'+
+    '<svg width="26" height="13" viewBox="0 0 26 13" fill="none"><rect x="1" y="1" width="21" height="11" rx="3" stroke="#0c1116" opacity=".5"/><rect x="2.5" y="2.5" width="16" height="8" rx="1.5" fill="#48ae5a"/><rect x="23" y="4.5" width="2" height="4" rx="1" fill="#0c1116" opacity=".5"/></svg>'+
+    '</span>';
+  document.querySelectorAll('.statusbar.lighttxt').forEach(function(sb){
+    sb.innerHTML = '<span>6:10</span>'+right;
+  });
+})();
+
+renderMovs();
+</script>
+</body>
+</html>
